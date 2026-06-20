@@ -1,0 +1,11 @@
+node_modules
+dist
+dist-ssr
+*.local
+.env
+.DS_Store
+
+# Fichiers generes par TypeScript (tsc -b / composite)
+*.tsbuildinfo
+vite.config.js
+vite.config.d.ts
