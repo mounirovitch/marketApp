@@ -23,10 +23,19 @@ class ProduitApiTest {
 
     @Test
     void listeLesProduitsDeDemo() throws Exception {
+        // EXO-B5 (corrigé) : l'endpoint renvoie une page (Page<ProduitDto>).
         mockMvc.perform(get("/api/produits"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(5))
-                .andExpect(jsonPath("$[0].reference").value("CAFE-001"));
+                .andExpect(jsonPath("$.totalElements").value(5))
+                .andExpect(jsonPath("$.content.length()").value(5));
+    }
+
+    @Test
+    void trieLesProduitsParPrixDecroissant() throws Exception {
+        mockMvc.perform(get("/api/produits?page=0&size=2&sort=prixUnitaire,desc"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content.length()").value(2))
+                .andExpect(jsonPath("$.content[0].reference").value("CAFE-001"));
     }
 
     @Test

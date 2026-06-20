@@ -21,9 +21,11 @@ import java.util.List;
 public class ClientController {
 
     private final ClientService service;
+    private final com.market.commande.CommandeService commandeService;
 
-    public ClientController(ClientService service) {
+    public ClientController(ClientService service, com.market.commande.CommandeService commandeService) {
         this.service = service;
+        this.commandeService = commandeService;
     }
 
     @GetMapping
@@ -53,17 +55,10 @@ public class ClientController {
         service.delete(id);
     }
 
-    // ───────────────────────────────────────────────────────────────────────
-    // TODO-EXO-J2 : Lister les commandes d'un client
-    // Exposer GET /api/clients/{id}/commandes qui retourne la liste des
-    // commandes (résumé) du client, en s'appuyant sur le service commande.
-    // Gérer le cas client introuvable.
-    //
-    // Décommenter et compléter :
-    //
-    // @GetMapping("/{id}/commandes")
-    // public List<CommandeResumeDto> commandesDuClient(@PathVariable Long id) {
-    //     return ...;
-    // }
-    // ───────────────────────────────────────────────────────────────────────
+    // EXO-J2 (corrigé) : commandes d'un client (404 si client introuvable, géré
+    // dans le service).
+    @GetMapping("/{id}/commandes")
+    public List<CommandeResumeDto> commandesDuClient(@PathVariable Long id) {
+        return commandeService.findByClientId(id);
+    }
 }

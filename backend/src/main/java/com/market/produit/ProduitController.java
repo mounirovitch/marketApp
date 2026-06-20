@@ -1,6 +1,8 @@
 package com.market.produit;
 
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -25,10 +27,11 @@ public class ProduitController {
         this.service = service;
     }
 
-    // TODO-EXO-B5 : transformer cet endpoint en endpoint paginé (Pageable + Page<ProduitDto>)
+    // EXO-B5 (corrigé) : endpoint paginé et triable.
+    // Ex : GET /api/produits?page=0&size=2&sort=prixUnitaire,desc
     @GetMapping
-    public List<ProduitDto> findAll() {
-        return service.findAll();
+    public Page<ProduitDto> findAll(Pageable pageable) {
+        return service.findAll(pageable);
     }
 
     @GetMapping("/{id}")
@@ -36,12 +39,10 @@ public class ProduitController {
         return service.findById(id);
     }
 
-    // TODO-EXO-D2 : la validation n'est PAS appliquée ici (le @Valid est manquant).
-    // On peut donc créer un produit avec un libellé vide ou un prix négatif.
-    // Corriger en ajoutant @Valid (et vérifier le retour d'erreur 400, cf. B4).
+    // EXO-D2 (corrigé) : @Valid applique les contraintes de ProduitRequest.
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public ProduitDto create(@RequestBody ProduitRequest request) {
+    public ProduitDto create(@Valid @RequestBody ProduitRequest request) {
         return service.create(request);
     }
 
@@ -56,7 +57,7 @@ public class ProduitController {
         service.delete(id);
     }
 
-    // TODO-EXO-J3 : endpoint du top des produits les plus vendus (appelle service.topVendus)
+    // EXO-J3 (corrigé) : top des produits les plus vendus.
     @GetMapping("/top-vendus")
     public List<ProduitDto> topVendus(@RequestParam(defaultValue = "5") int limite) {
         return service.topVendus(limite);

@@ -1,26 +1,26 @@
 package com.market.commande;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface CommandeRepository extends JpaRepository<Commande, Long> {
 
-    // ───────────────────────────────────────────────────────────────────────
-    // TODO-EXO-J2 : Commandes d'un client
-    // Cette méthode dérivée fonctionne, MAIS elle déclenche un problème N+1
-    // lors du mapping des lignes (cf. TODO-EXO-J5).
-    // ───────────────────────────────────────────────────────────────────────
+    // EXO-J2 (corrigé) : commandes d'un client.
     List<Commande> findByClientId(Long clientId);
 
     // ───────────────────────────────────────────────────────────────────────
-    // TODO-EXO-J5 : Corriger le problème N+1
-    // Le mapping d'une commande vers son DTO détaillé charge les lignes et les
-    // produits en LAZY → une requête SQL par ligne. Ajouter ici une méthode
-    // utilisant JOIN FETCH (ou @EntityGraph) pour charger commande + lignes +
-    // produit en une seule requête, puis l'utiliser dans CommandeService.
-    //
-    // Exemple de signature attendue :
-    //   Optional<Commande> findDetailById(Long id);
+    // EXO-J5 (corrigé) : correction du problème N+1
+    // Charge commande + client + lignes + produits en une seule requête grâce
+    // à JOIN FETCH (distinct pour éviter les doublons dus à la jointure 1->N).
     // ───────────────────────────────────────────────────────────────────────
+    @Query("select distinct c from Commande c "
+            + "join fetch c.client "
+            + "left join fetch c.lignes l "
+            + "left join fetch l.produit "
+            + "where c.id = :id")
+    Optional<Commande> findDetailById(@Param("id") Long id);
 }

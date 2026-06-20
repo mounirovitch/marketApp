@@ -2,6 +2,8 @@ import type {
   Client,
   CommandeDetail,
   CommandeResume,
+  CreateCommandePayload,
+  Page,
   Produit,
 } from '../types';
 
@@ -44,9 +46,13 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
 
 export const api = {
   produits: {
-    list: () => request<Produit[]>('/api/produits'),
+    // EXO-B5 (corrigé) : l'API renvoie une page ; on récupère le contenu.
+    list: async () => {
+      const page = await request<Page<Produit>>('/api/produits?size=100&sort=libelle,asc');
+      return page.content;
+    },
     get: (id: number) => request<Produit>(`/api/produits/${id}`),
-    // Utilise pour TODO-EXO-F1 (formulaire de creation de produit)
+    // Utilisé par EXO-F1 (formulaire de création de produit)
     create: (payload: Omit<Produit, 'id'>) =>
       request<Produit>('/api/produits', {
         method: 'POST',
@@ -59,5 +65,11 @@ export const api = {
   commandes: {
     list: () => request<CommandeResume[]>('/api/commandes'),
     get: (id: number) => request<CommandeDetail>(`/api/commandes/${id}`),
+    // Utilisé par EXO-F2 (création d'une commande)
+    create: (payload: CreateCommandePayload) =>
+      request<CommandeDetail>('/api/commandes', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      }),
   },
 };

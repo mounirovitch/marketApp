@@ -47,3 +47,17 @@ export interface CommandeDetail {
   montantTotal: number;
   lignes: LigneCommande[];
 }
+
+/** Réponse paginée Spring Data (cf. EXO-B5). */
+export interface Page<T> {
+  content: T[];
+  totalElements: number;
+  totalPages: number;
+  number: number;
+  size: number;
+}
+
+export interface CreateCommandePayload {
+  clientId: number;
+  lignes: { produitId: number; quantite: number }[];
+}

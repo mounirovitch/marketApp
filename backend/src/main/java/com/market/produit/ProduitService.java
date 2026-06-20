@@ -2,6 +2,9 @@ package com.market.produit;
 
 import com.market.common.exception.BusinessException;
 import com.market.common.exception.ResourceNotFoundException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,13 +20,10 @@ public class ProduitService {
         this.repository = repository;
     }
 
+    // EXO-B5 (corrigé) : pagination + tri déléguée au repository.
     @Transactional(readOnly = true)
-    public List<ProduitDto> findAll() {
-        // TODO-EXO-B5 : Pagination + tri
-        // Remplacer ce findAll() (qui retourne TOUS les produits) par une
-        // version paginée et triable : la méthode doit accepter un Pageable et
-        // retourner un Page<ProduitDto>. Adapter aussi le controller.
-        return repository.findAll().stream().map(ProduitDto::from).toList();
+    public Page<ProduitDto> findAll(Pageable pageable) {
+        return repository.findAll(pageable).map(ProduitDto::from);
     }
 
     @Transactional(readOnly = true)
@@ -56,12 +56,12 @@ public class ProduitService {
         repository.deleteById(id);
     }
 
+    // EXO-J3 (corrigé) : top des produits les plus vendus.
     @Transactional(readOnly = true)
     public List<ProduitDto> topVendus(int limite) {
-        // TODO-EXO-J3 : Top des produits les plus vendus
-        // Implémenter en s'appuyant sur la requête à écrire dans le repository
-        // (somme des quantités par produit, tri décroissant, limité à `limite`).
-        throw new UnsupportedOperationException("TODO-EXO-J3 : top des produits les plus vendus non implémenté");
+        return repository.findTopVendus(PageRequest.of(0, limite)).stream()
+                .map(ProduitDto::from)
+                .toList();
     }
 
     private void apply(Produit produit, ProduitRequest request) {

@@ -156,3 +156,84 @@ button:hover {
   padding: 12px 16px;
   border-radius: 8px;
 }
+
+.form {
+  margin-top: 28px;
+  padding: 20px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+}
+
+.form h3 {
+  margin-top: 0;
+  font-size: 16px;
+}
+
+.form label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+
+.form input,
+.form select {
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 14px;
+  color: var(--text);
+  background: #fff;
+}
+
+.form input:focus,
+.form select:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 16px;
+}
+
+.form-grid .full {
+  grid-column: 1 / -1;
+}
+
+.lignes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.ligne-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.ligne-row select {
+  flex: 1;
+}
+
+.ligne-row input {
+  width: 90px;
+}
+
+.form button[type='submit'] {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+}
+
+.form button[type='submit']:hover {
+  opacity: 0.92;
+}

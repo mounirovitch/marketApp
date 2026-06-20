@@ -17,7 +17,7 @@ const statutLabel: Record<StatutCommande, string> = {
 };
 
 /**
- * Page liste des commandes (résumé) + affichage du détail au clic.
+ * Page liste des commandes (résumé) + détail au clic + création (EXO-F2 corrigé).
  */
 export default function CommandesPage() {
   const { data: commandes, loading, error, reload } = useAsync(() => api.commandes.list());
@@ -113,14 +113,114 @@ export default function CommandesPage() {
         </div>
       )}
 
-      {/*
-        ───────────────────────────────────────────────────────────────────
-        TODO-EXO-F2 : Création d'une commande
-        Ajouter un formulaire permettant de choisir un client et d'ajouter
-        des lignes (produit + quantité), puis d'envoyer la commande
-        (POST /api/commandes). Cet endpoint dépend de TODO-EXO-J1 côté backend.
-        ───────────────────────────────────────────────────────────────────
-      */}
+      <CommandeForm onCreated={reload} />
     </section>
+  );
+}
+
+interface LigneSaisie {
+  produitId: string;
+  quantite: string;
+}
+
+/** EXO-F2 (corrigé) : formulaire de création d'une commande. */
+function CommandeForm({ onCreated }: { onCreated: () => void }) {
+  const { data: clients } = useAsync(() => api.clients.list());
+  const { data: produits } = useAsync(() => api.produits.list());
+
+  const [clientId, setClientId] = useState('');
+  const [lignes, setLignes] = useState<LigneSaisie[]>([{ produitId: '', quantite: '1' }]);
+  const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+
+  function majLigne(index: number, champ: keyof LigneSaisie, valeur: string) {
+    setLignes((prev) => prev.map((l, i) => (i === index ? { ...l, [champ]: valeur } : l)));
+  }
+
+  function ajouterLigne() {
+    setLignes((prev) => [...prev, { produitId: '', quantite: '1' }]);
+  }
+
+  function supprimerLigne(index: number) {
+    setLignes((prev) => prev.filter((_, i) => i !== index));
+  }
+
+  async function onSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setSubmitting(true);
+    try {
+      await api.commandes.create({
+        clientId: Number(clientId),
+        lignes: lignes
+          .filter((l) => l.produitId)
+          .map((l) => ({ produitId: Number(l.produitId), quantite: Number(l.quantite) })),
+      });
+      setClientId('');
+      setLignes([{ produitId: '', quantite: '1' }]);
+      onCreated();
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <form className="form" onSubmit={onSubmit}>
+      <h3>Nouvelle commande</h3>
+      <label>
+        Client
+        <select value={clientId} onChange={(e) => setClientId(e.target.value)} required>
+          <option value="">— choisir un client —</option>
+          {clients?.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.nom} {c.prenom}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      <div className="lignes">
+        {lignes.map((ligne, index) => (
+          <div className="ligne-row" key={index}>
+            <select
+              value={ligne.produitId}
+              onChange={(e) => majLigne(index, 'produitId', e.target.value)}
+              required
+            >
+              <option value="">— produit —</option>
+              {produits?.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.libelle} ({euros(p.prixUnitaire)}, stock {p.stock})
+                </option>
+              ))}
+            </select>
+            <input
+              type="number"
+              min="1"
+              value={ligne.quantite}
+              onChange={(e) => majLigne(index, 'quantite', e.target.value)}
+              required
+            />
+            {lignes.length > 1 && (
+              <button type="button" onClick={() => supprimerLigne(index)}>
+                Retirer
+              </button>
+            )}
+          </div>
+        ))}
+      </div>
+
+      <button type="button" onClick={ajouterLigne}>+ Ajouter une ligne</button>
+
+      {error && <p className="errorbox">{error}</p>}
+
+      <div>
+        <button type="submit" disabled={submitting}>
+          {submitting ? 'Envoi…' : 'Créer la commande'}
+        </button>
+      </div>
+    </form>
   );
 }
